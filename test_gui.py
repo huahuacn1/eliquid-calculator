@@ -366,8 +366,14 @@ appmod.messagebox.askyesnocancel = _orig_ask_mod
 
 print(u"\n[GUI] 打包相关：便携目录与示例配方")
 import stat
+# 注意：前面的用例已把 appmod.RECIPE_DIR 改成临时目录，
+# 这里要验证的是 resolve_recipe_dir() 的原始行为，重新求值。
+_resolved = appmod.resolve_recipe_dir()
 check(u"默认配方库在程序目录旁（便携）",
-      os.path.basename(appmod.RECIPE_DIR) == "recipes")
+      os.path.basename(_resolved) == "recipes"
+      and os.path.dirname(os.path.abspath(_resolved))
+      == os.path.dirname(os.path.abspath(appmod.__file__)),
+      _resolved)
 
 _ro = tempfile.mkdtemp()
 os.chmod(_ro, stat.S_IRUSR | stat.S_IXUSR)

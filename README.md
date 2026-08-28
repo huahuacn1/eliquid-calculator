@@ -33,13 +33,40 @@ python app.py
 
 只依赖 Python 标准库（tkinter），无需安装任何第三方包。
 
-确认无误后打包成 exe（在 Windows 上执行）：
+确认无误后打包成 exe，有两条路：
 
-```
-build_exe.bat
-```
+### 方式 A：GitHub Actions 云编译（不需要 Windows 机器）
 
-产物为 `dist\炼金大师.exe`，把它和 `recipes` 文件夹放在一起就能用。
+仓库里已配好 `.github/workflows/build-windows.yml`。推到 GitHub 后：
+
+1. 打开仓库的 **Actions** 页面
+2. 左侧选 **编译 Windows exe** → 右侧 **Run workflow**
+3. 等 2–3 分钟，在这次运行的 **Artifacts** 里下载 `炼金大师-Windows-x64`
+
+产出是在微软的 Windows 环境（`windows-latest` + Python 3.12 x64）里编译的，
+兼容 Win10/11 64 位。workflow 会先跑一遍算法自测，再校验 exe 体积，避免打出空壳。
+
+打 `v1.0` 这样的 tag 推上去，会额外自动创建一个 Release 并附上 exe。
+
+### 方式 B：在 Windows 上本地编译
+
+把整个文件夹拷到任意一台 Windows，双击 `build_exe.bat`。
+
+脚本会自检 Python 和 tkinter、自动安装 PyInstaller、编译并校验产物。
+产物为 `dist\炼金大师.exe`。
+
+> **注意：macOS 上无法编译出 Windows exe。** PyInstaller 需要目标平台的 Python
+> 运行时和动态库，不支持交叉编译，所以必须走上面两条路之一。
+
+## 配方库存放位置
+
+程序优先把配方存在**自身旁边的 `recipes` 文件夹**（便携模式，整个文件夹拷走
+配方就跟着走）。
+
+如果那个位置不可写——比如 exe 被放进 `C:\Program Files`，或从只读介质运行——
+会自动改用 `我的文档\炼金大师\recipes\`，不会因为权限问题保存失败。
+
+单独拷一个 exe 出去也能跑：首次启动检测到配方库为空，会自动写入 3 个示例配方。
 
 ## 计算规则
 
@@ -123,9 +150,10 @@ PG占比 = 30
 | `app.py` | 界面 |
 | `core.py` | 计算引擎与配方文件读写 |
 | `test_core.py` | 算法自测（54 项） |
-| `test_gui.py` | 界面冒烟测试（30 项） |
+| `test_gui.py` | 界面冒烟测试（84 项） |
 | `启动.command` | macOS 启动脚本（自动选带新版 Tk 的 Python） |
-| `build_exe.bat` | Windows 打包脚本 |
+| `build_exe.bat` | Windows 本地打包脚本 |
+| `.github/workflows/build-windows.yml` | GitHub Actions 云编译 |
 | `recipes/` | 配方库 |
 
 自测：
